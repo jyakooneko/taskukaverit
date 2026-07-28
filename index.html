@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>taskukaverit AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- サイドバー: カメラ・コントロール -->
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <h1 class="app-title">taskukaverit</h1>
+      </header>
+
+      <section class="camera-section">
+        <div id="camera-preview" class="camera-preview" aria-label="カメラプレビュー">
+          <span class="camera-placeholder">カメラ未接続</span>
+        </div>
+        <button id="btn-capture" type="button" class="btn btn-secondary">
+          📷 キャプチャ
+        </button>
+      </section>
+
+      <nav class="sidebar-controls" aria-label="コントロール">
+        <button id="btn-companion" type="button" class="btn btn-toggle" data-active="false">
+          同行モード OFF
+        </button>
+        <button id="btn-settings" type="button" class="btn btn-secondary">
+          ⚙ 設定
+        </button>
+        <button id="btn-sleep" type="button" class="btn btn-sleep">
+          🌙 睡眠
+        </button>
+      </nav>
+    </aside>
+
+    <!-- メイン: チャットエリア -->
+    <main class="main">
+      <header class="main-header">
+        <h2 class="channel-name"># 相棒チャット</h2>
+      </header>
+
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="チャットログ">
+        <!-- メッセージは ui.js から動的に追加 -->
+      </div>
+
+      <footer class="input-area">
+        <form id="chat-form" class="chat-form">
+          <input
+            id="chat-input"
+            type="text"
+            class="chat-input"
+            placeholder="メッセージを入力..."
+            autocomplete="off"
+            aria-label="メッセージ入力"
+          >
+          <button id="btn-send" type="submit" class="btn btn-send">送信</button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div id="settings-modal" class="modal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-action="close-settings"></div>
+    <div class="modal-dialog" role="dialog" aria-labelledby="settings-title" aria-modal="true">
+      <header class="modal-header">
+        <h2 id="settings-title" class="modal-title">設定</h2>
+        <button id="btn-settings-close" type="button" class="btn-icon" aria-label="閉じる">✕</button>
+      </header>
+
+      <form id="settings-form" class="modal-body">
+        <div class="form-group">
+          <label for="settings-api-key" class="form-label">Gemini API キー</label>
+          <input
+            id="settings-api-key"
+            type="password"
+            class="form-input"
+            placeholder="APIキーを入力..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <p class="form-hint">キーはブラウザ内の LocalStorage のみに保存されます。</p>
+        </div>
+
+        <div class="form-group">
+          <label for="settings-interval" class="form-label">
+            同行モード間隔: <span id="settings-interval-value">5</span> 分
+          </label>
+          <input
+            id="settings-interval"
+            type="range"
+            class="form-range"
+            min="1"
+            max="120"
+            step="1"
+            value="5"
+          >
+          <p class="form-hint">1〜120分の範囲で設定できます。</p>
+        </div>
+
+        <footer class="modal-footer">
+          <button id="btn-settings-cancel" type="button" class="btn btn-secondary btn-modal">キャンセル</button>
+          <button id="btn-settings-save" type="submit" class="btn btn-send btn-modal">保存</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+/* ========================================
+   taskukaverit AI — Discord風ダークUI
+   ======================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-darkest: #202225;
+  --bg-dark: #2f3136;
+  --bg-medium: #36393f;
+  --bg-light: #40444b;
+  --bg-hover: #42464d;
+  --text-primary: #dcddde;
+  --text-secondary: #b9bbbe;
+  --text-muted: #72767d;
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --user-msg-bg: #40444b;
+  --ai-msg-bg: #32353b;
+  --ai-name: #43b581;
+  --user-name: #7289da;
+  --border: #202225;
+  --sleep: #faa61a;
+  --capture: #57f287;
+  --sidebar-width: 260px;
+  --header-height: 48px;
+  --input-height: 68px;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-size: 16px;
+  color: var(--text-primary);
+  background-color: var(--bg-darkest);
+  overflow: hidden;
+}
+
+/* ---- レイアウト ---- */
+
+.app {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+/* ---- サイドバー ---- */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background-color: var(--bg-dark);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.app-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* カメラプレビュー */
+
+.camera-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.camera-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--bg-darkest);
+  border: 2px dashed var(--bg-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.camera-placeholder {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 8px;
+}
+
+/* サイドバーコントロール */
+
+.sidebar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  flex: 1;
+}
+
+/* ---- メインエリア ---- */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--bg-medium);
+}
+
+.main-header {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.channel-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* チャットログ */
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scroll-behavior: smooth;
+}
+
+.chat-log::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-log::-webkit-scrollbar-thumb {
+  background-color: var(--bg-darkest);
+  border-radius: 4px;
+}
+
+/* メッセージ */
+
+.message {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 85%;
+  animation: fadeIn 0.15s ease;
+}
+
+.message:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.message--user {
+  align-self: flex-end;
+  background-color: var(--user-msg-bg);
+}
+
+.message--ai {
+  align-self: flex-start;
+  background-color: var(--ai-msg-bg);
+}
+
+.message-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.message-role {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.message--user .message-role {
+  color: var(--user-name);
+}
+
+.message--ai .message-role {
+  color: var(--ai-name);
+}
+
+.message-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.message-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 入力エリア */
+
+.input-area {
+  padding: 0 16px 24px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background-color: var(--bg-light);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  padding: 8px 4px;
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---- ボタン ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  width: 100%;
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-hover);
+}
+
+.btn-toggle {
+  width: 100%;
+  background-color: var(--bg-light);
+  color: var(--text-secondary);
+}
+
+.btn-toggle[data-active="true"] {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+.btn-toggle[data-active="true"]:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-toggle:hover {
+  background-color: var(--bg-hover);
+}
+
+.btn-sleep {
+  width: 100%;
+  background-color: rgba(250, 166, 26, 0.15);
+  color: var(--sleep);
+}
+
+.btn-sleep:hover {
+  background-color: rgba(250, 166, 26, 0.25);
+}
+
+.btn-send {
+  background-color: var(--accent);
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.btn-send:hover {
+  background-color: var(--accent-hover);
+}
+
+/* ---- 設定モーダル ---- */
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-dark);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.modal-dialog--wide {
+  max-width: 620px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-icon:hover {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+}
+
+/* 設定モーダル内: タブ + パネルのレイアウト（Discordユーザー設定風） */
+
+.settings-layout {
+  display: flex;
+  align-items: stretch;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 150px;
+  min-width: 150px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-darkest);
+}
+
+.settings-tab {
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-tab:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.settings-tab[aria-selected="true"] {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+.settings-content {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--bg-darkest);
+  border: 1px solid var(--bg-light);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.form-input:focus {
+  border-color: var(--accent);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 56px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.form-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.btn-modal {
+  width: auto;
+  min-width: 96px;
+}
+
+/* ---- レスポンシブ ---- */
+
+@media (max-width: 640px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: unset;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .sidebar-header {
+    width: 100%;
+  }
+
+  .camera-section {
+    flex: 1;
+    min-width: 140px;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+  }
+
+  .camera-preview {
+    aspect-ratio: 1 / 1;
+  }
+
+  .sidebar-controls {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px;
+  }
+
+  .settings-layout {
+    flex-direction: column;
+  }
+
+  .settings-tabs {
+    flex-direction: row;
+    width: 100%;
+    min-width: unset;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .settings-content {
+    max-height: 50vh;
+  }
+}
